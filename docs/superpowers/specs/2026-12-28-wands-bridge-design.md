@@ -1,4 +1,4 @@
-# cfx-compat-wands — Building Wands 手柄按键桥（MC 1.21.1）设计
+# cfx-compat-wands — Building Wands 手柄按键桥（MC 1.20.1）设计
 
 日期：2026-12-28
 状态：已确认，按此实现
@@ -22,13 +22,13 @@ Building Wands 3.3.4（`wands`）在游戏内、`screen == null` 且手持 wand 
 
 `GLFW.glfwGetKey` 所在的 LWJGL 类由系统类加载器加载，Mixin 不可达（见 ControlFlex
 `docs/compat/glfw-layer-not-injectable.md`）。唯一可行的注入点是 Building Wands 自己的读取点。
-Fabric 与 NeoForge 1.21.1 的 Building Wands 3.3.4 jar 里 `net.nicguzzo.wands.compat.Compat`
+Forge 与 Fabric 1.20.1 的 Building Wands 3.3.4 jar 里 `net.nicguzzo.wands.compat.Compat`
 的 `isKeyDown(JI)Z` 字节码一致，都是直调 `GLFW.glfwGetKey`。
 
 ## 目标
 
 安装桥接模组后，Building Wands 的所有 wand 键位（`wands:key.wands.*`，含
-`wands:key.wands.wand_menu`）都能被 ControlFlex 的手柄绑定驱动，Fabric 与 NeoForge
+`wands:key.wands.wand_menu`）都能被 ControlFlex 的手柄绑定驱动，Forge 与 Fabric
 两个加载器行为一致。物理键盘行为不变。
 
 ## 非目标
@@ -37,12 +37,12 @@ Fabric 与 NeoForge 1.21.1 的 Building Wands 3.3.4 jar 里 `net.nicguzzo.wands.
 - 不伪造 OS 级按键，不写 GLFW 内部状态。
 - 不注册新动作、不捆绑 compat 配置；`wands:key.wands.*` 动作由 ControlFlex 从
   Building Wands 的 `KeyMapping` 自动发现，用户照常绑定即可。
-- 本分支只覆盖 MC 1.21.1。
+- 本分支只覆盖 MC 1.20.1。
 
 ## 方案
 
 一个纯客户端、双加载器的小模组 `cfx_compat_wands`（版本 `0.9.1`），`common/` 放共享
-代码，`fabric/`、`neoforge/` 只放元数据与入口。
+代码，`forge/`、`fabric/` 只放元数据与入口。
 
 ### 唯一注入点
 
@@ -72,7 +72,7 @@ Fabric 与 NeoForge 1.21.1 的 Building Wands 3.3.4 jar 里 `net.nicguzzo.wands.
 ### 诊断日志
 
 - 入口各打一行 `[cfx_compat_wands] <Loader> entry ready — ...`（启动即可见）。
-- `WandsMixinPlugin`（`IMixinConfigPlugin`，两份 mixin 配置都注册）在启动时打
+- `WandsMixinPlugin`（`IMixinConfigPlugin`，唯一一份共享 mixin 配置注册）在启动时打
   `mixin plugin loaded — hook=WandsKeyPollMixin` 与
   `applying WandsKeyPollMixin -> net.nicguzzo.wands.compat.Compat (Building Wands raw GLFW key poll)`，
   两个加载器的 `latest.log` 都能直接看到钩子被接受（不依赖 debug.log）。
@@ -85,20 +85,22 @@ Fabric 与 NeoForge 1.21.1 的 Building Wands 3.3.4 jar 里 `net.nicguzzo.wands.
 |---|---|
 | mod id / version | `cfx_compat_wands` / `0.9.1` |
 | package | `com.ifels.cfx.wands` |
-| MC / Java | 1.21.1 / 21 |
+| MC / Java | 1.20.1 / 17 |
 | ControlFlex | `>=0.9.1` / `[0.9.1,)`，required |
 | Building Wands (`wands`) | `>=3.3.4` / `[3.3.4,)`，required |
-| Fabric | loader `0.19.5`，Loom `1.7-SNAPSHOT`，不依赖 fabric-api |
-| NeoForge | `21.1.265`，moddev `2.0.141` |
+| Fabric | loader `0.15.11`，Loom `1.6-SNAPSHOT`，不依赖 fabric-api |
+| Forge | `47.4.4`（range `[47,)`），moddev legacyforge `2.0.141`，`reobfJar` |
 
-Mixin 配置：`common` 一份带 `refmap`（Fabric 用），`neoforge` 一份不带 `refmap`。
+Mixin 配置：`common` 一份（`JAVA_17`、`refmap`、`plugin`），Forge 通过 jar manifest 的
+`MixinConfigs` 加载并做 SRG 重混淆，Fabric 通过 `fabric.mod.json` 加载并 remap 到 intermediary。
 
 ## 验证
 
 - 单元测试（两端共享）：`isWandKeyMapping` 边界；mixin 源结构守卫（必须同时含
   `InputConstants.isKeyDown` 与 `mapping.isDown()`，不得含 `setDown(` / `setPressed(` /
-  `GLFW.glfwGetKey`）。
-- 构建：`:fabric:build`、`:neoforge:build` 通过；jar 内含入口、mixin 配置、mixin 类。
-- 运行：部署到 `1.21.1-fabric` / `1.21.1-neoforge` Prism 实例，日志出现入口 ready 行、
-  `debug.log` 出现 `Mixing WandsKeyPollMixin ... into net.nicguzzo.wands.compat.Compat`，
+  `GLFW.glfwGetKey`）；mixin plugin 与共享配置（`JAVA_17`）检查。
+- 构建：`:forge:build`、`:fabric:build` 通过；Forge jar 含 `MixinConfigs` manifest、refmap、
+  SRG 重混淆字节码；Fabric jar 含 `fabric.mod.json`、mixin 配置、intermediary 字节码。
+- 运行：部署到 `1.20.1-forge` / `1.20.1-fabric` Prism 实例，`latest.log` 出现 plugin/entry 行、
+  Forge `debug.log` 出现 `Mixing WandsKeyPollMixin ... into net.nicguzzo.wands.compat.Compat`，
   无 mixin 报错、无 crash；真机手柄按键由用户验证。

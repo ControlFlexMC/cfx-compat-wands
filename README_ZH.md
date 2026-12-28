@@ -5,7 +5,7 @@
 
 [English](README.md)
 
-Minecraft **1.21.1**，同时支持 **NeoForge** 与 **Fabric**。
+Minecraft **1.20.1**，同时支持 **Forge** 与 **Fabric**。
 
 ## 为什么要单独做一个桥
 
@@ -61,31 +61,31 @@ Mixin 接受钩子时：
 
 | | |
 |---|---|
-| Minecraft | 1.21.1 |
-| 加载器 | NeoForge 21.1+ / Fabric Loader 0.19.5+ |
+| Minecraft | 1.20.1 |
+| 加载器 | Forge 47+ / Fabric Loader 0.15.11+ |
 | ControlFlex | 0.9.1+ —— **必需** |
 | Building Wands | 3.3.4+ —— **必需** |
 
 ## 项目结构
 
 ```
-common/     共享桥接：mixin、键位判定、启动日志——两个加载器完全一致
-neoforge/   @Mod 入口、neoforge.mods.toml、pack.mcmeta、NeoForge 专用 mixin 配置
+common/     共享桥接：mixin、键位判定、mixin plugin、启动日志——两个加载器完全一致
+forge/      @Mod 入口、mods.toml、pack.mcmeta
 fabric/     ClientModInitializer 入口、fabric.mod.json
 tools/      各加载器的构建 + 部署脚本
 ```
 
-每个加载器只有入口和模组元数据不同；桥本身在两个 jar 里是同一份代码。
+每个加载器只有入口和模组元数据不同；桥本身、mixin 配置和 mixin plugin 在两个 jar 里是同一份代码。
 
 ## 构建
 
 ```bash
-./gradlew :neoforge:build  # jar 在 neoforge/build/libs/
+./gradlew :forge:build     # jar 在 forge/build/libs/
 ./gradlew :fabric:build    # jar 在 fabric/build/libs/
 ./gradlew test             # 共享测试，两个加载器都跑
 
-tools/build-neoforge.sh    # 构建并部署 NeoForge jar 到 $MC_1_21_1_NEOFORGE_PATH
-tools/build-fabric.sh      # 构建并部署 Fabric jar 到 $MC_1_21_1_FABRIC_PATH
+tools/build-forge.sh       # 构建并部署 Forge jar 到 $MC_1_20_1_FORGE_PATH
+tools/build-fabric.sh      # 构建并部署 Fabric jar 到 $MC_1_20_1_FABRIC_PATH
 ```
 
 `--release` 额外拷贝到 `$RELEASE_DEPLOY_PATH`；`--clean` 先执行 `clean`。
@@ -96,4 +96,4 @@ tools/build-fabric.sh      # 构建并部署 Fabric jar 到 $MC_1_21_1_FABRIC_PA
   桥失效；可看日志里有没有 "delivering controller key" 这行确认。
 * 只桥接 Building Wands 通过 `Compat.isKeyDown` 轮询的按键——即游戏内路径上的全部法杖键位。
   打开界面时它改走 `KeyMapping.consumeClick()`，那条路径 ControlFlex 现有通道本来就能驱动。
-* 本分支仅支持 1.21.1。
+* 本分支仅支持 1.20.1。

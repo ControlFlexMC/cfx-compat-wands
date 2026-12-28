@@ -44,12 +44,11 @@ class WandsMixinPluginTest {
     }
 
     @Test
-    void bothMixinConfigsRegisterThePlugin() throws IOException {
-        for (String config : new String[]{
-                "common/src/main/resources/cfx-compat-wands.mixins.json",
-                "neoforge/src/main/resources/cfx-compat-wands.neoforge.mixins.json"}) {
-            String json = read(config);
-            assertTrue(json.contains("\"plugin\": \"com.ifels.cfx.wands.WandsMixinPlugin\""), config);
-        }
+    void sharedMixinConfigRegistersThePluginAtJava17() throws IOException {
+        // 1.20.1 has Forge and Fabric only; both loaders consume the single common config.
+        String config = "common/src/main/resources/cfx-compat-wands.mixins.json";
+        String json = read(config);
+        assertTrue(json.contains("\"plugin\": \"com.ifels.cfx.wands.WandsMixinPlugin\""), config);
+        assertTrue(json.contains("\"compatibilityLevel\": \"JAVA_17\""), config);
     }
 }

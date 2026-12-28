@@ -1,20 +1,25 @@
 plugins {
-    id 'net.neoforged.moddev'
+    id 'net.neoforged.moddev.legacyforge'
 }
 
 base {
     archivesName = 'cfx-compat-wands'
 }
 
-version = "${mod_version}-mc${minecraft_version}-neoforge"
+version = "${mod_version}-mc${minecraft_version}-forge"
 group = maven_group
 
 java {
     toolchain.languageVersion = JavaLanguageVersion.of(java_version as int)
 }
 
-neoForge {
-    version = neoforge_version
+mixin {
+    add sourceSets.main, 'cfx_compat_wands.refmap.json'
+    config 'cfx-compat-wands.mixins.json'
+}
+
+legacyForge {
+    version = "${minecraft_version}-${forge_version}"
 
     runs {
         client {
@@ -29,9 +34,9 @@ neoForge {
     }
 }
 
-// The bridge lives in common/ and is loader-agnostic: the mixin, the key predicate and the
-// bridge logic are identical on both loaders. Only this subproject's entry point,
-// neoforge.mods.toml, pack.mcmeta and NeoForge-only mixin config are NeoForge-specific.
+// The bridge lives in common/ and is loader-agnostic: the mixin, the key predicate, the
+// bridge logic and the mixin plugin are identical on both loaders. Only this subproject's
+// entry point, mods.toml and pack.mcmeta are Forge-specific.
 sourceSets {
     main {
         java.srcDir(rootProject.file('common/src/main/java'))
@@ -49,13 +54,19 @@ repositories {
 }
 
 dependencies {
+    annotationProcessor "org.spongepowered:mixin:${mixin_processor_version}:processor"
     testImplementation 'org.junit.jupiter:junit-jupiter:5.10.2'
+    // WandsKeyBridge logs through SLF4J; the Forge test runtime ships an older SLF4J API than
+    // the log4j binding on its classpath expects.
+    testImplementation 'org.slf4j:slf4j-api:2.0.9'
 }
 
 tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8'
 }
 
+// WandsKeyBridge references vanilla types, so the shared tests need the Minecraft artifact on
+// their compile and runtime classpath — the mod itself gets it from legacyForge's main classpath.
 tasks.named('compileTestJava', JavaCompile).configure {
     classpath += sourceSets.main.compileClasspath
 }
@@ -67,7 +78,7 @@ tasks.named('test', Test).configure {
 
 processResources {
     // Only this loader's own metadata is expanded; common/ resources are copied verbatim so
-    // both jars carry byte-identical common files and service-free mixin configs.
+    // both jars carry byte-identical common files and the same mixin config.
     def expandProps = [
         'mod_id'                  : mod_id,
         'mod_name'                : mod_name,
@@ -77,17 +88,17 @@ processResources {
         'mod_description'         : mod_description,
         'minecraft_version'       : minecraft_version,
         'minecraft_version_range' : minecraft_version_range,
-        'neoforge_version'        : neoforge_version,
-        'neoforge_version_range'  : neoforge_version_range,
-        'neoforge_loader_range'   : neoforge_loader_range,
+        'forge_version'           : forge_version,
+        'forge_version_range'     : forge_version_range,
+        'loader_version_range'    : loader_version_range,
         'java_version'            : java_version,
         'controlflex_mod_id'      : controlflex_mod_id,
         'target_mod_id'           : target_mod_id,
-        'controlflex_version_range_neoforge': controlflex_version_range_neoforge,
-        'target_mod_version_range_neoforge' : target_mod_version_range_neoforge,
+        'controlflex_version_range_forge': controlflex_version_range_forge,
+        'target_mod_version_range_forge' : target_mod_version_range_forge,
     ]
 
-    filesMatching(['pack.mcmeta', 'META-INF/neoforge.mods.toml']) {
+    filesMatching(['pack.mcmeta', 'META-INF/mods.toml']) {
         expand expandProps
     }
 
@@ -95,5 +106,12 @@ processResources {
 }
 
 jar {
+    manifest {
+        attributes([
+            'MixinConfigs': 'cfx-compat-wands.mixins.json'
+        ])
+    }
+
     from(rootProject.file('LICENSE')) { rename { "${it}_${mod_id}" } }
+    finalizedBy 'reobfJar'
 }
