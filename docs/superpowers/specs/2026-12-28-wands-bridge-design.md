@@ -72,6 +72,10 @@ Fabric 与 NeoForge 1.21.1 的 Building Wands 3.3.4 jar 里 `net.nicguzzo.wands.
 ### 诊断日志
 
 - 入口各打一行 `[cfx_compat_wands] <Loader> entry ready — ...`（启动即可见）。
+- `WandsMixinPlugin`（`IMixinConfigPlugin`，两份 mixin 配置都注册）在启动时打
+  `mixin plugin loaded — hook=WandsKeyPollMixin` 与
+  `applying WandsKeyPollMixin -> net.nicguzzo.wands.compat.Compat (Building Wands raw GLFW key poll)`，
+  两个加载器的 `latest.log` 都能直接看到钩子被接受（不依赖 debug.log）。
 - 首次真正把某个键判为按下时打一行 `[cfx_compat_wands] delivering controller key <key> to Building Wands (Compat.isKeyDown)`，
   每会话一次；日志里没有这行说明注入没生效或没按到键。
 

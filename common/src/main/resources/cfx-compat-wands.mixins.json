@@ -4,6 +4,7 @@
   "package": "com.ifels.cfx.wands.mixin",
   "compatibilityLevel": "JAVA_21",
   "refmap": "cfx_compat_wands.refmap.json",
+  "plugin": "com.ifels.cfx.wands.WandsMixinPlugin",
   "client": [
     "WandsKeyPollMixin"
   ],

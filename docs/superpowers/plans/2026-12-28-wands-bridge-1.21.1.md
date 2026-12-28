@@ -42,12 +42,12 @@
 - Produces: `WandsCompat.MOD_ID = "cfx_compat_wands"`, `WandsCompat.logStatus(String loader)`.
 - Produces: `:fabric` and `:neoforge` subprojects compiling `common/src/main/java` and `common/src/test/java`; `common/src/main/resources` copied into both jars.
 
-- [ ] **Step 1: Write Gradle root files** — copy the 1.21.1 layout from `cfx-compat-spookydoors` (`settings.gradle` with Loom 1.7-SNAPSHOT / moddev 2.0.141 / foojay 0.8.0, `include 'fabric', 'neoforge'`, `rootProject.name = 'cfx-compat-wands'`); `gradle.properties` with the Global Constraints values and `target_mod_id=wands`, `target_mod_version_range=>=3.3.4`, `target_mod_version_range_neoforge=[3.3.4,)`, `controlflex_version_range=>=0.9.1`, `controlflex_version_range_neoforge=[0.9.1,)`.
-- [ ] **Step 2: Write loader build scripts** — `fabric/build.gradle` and `neoforge/build.gradle` sharing `common/` sources; no fabric-api, no ControlFlex API dependency; Loom `defaultRefmapName = 'cfx_compat_wands.refmap.json'`; JUnit 5 on both.
-- [ ] **Step 3: Write loader metadata and entry points** — `fabric.mod.json` (`environment: client`, depends `controlflex`, `wands`), `neoforge.mods.toml` (deps `controlflex`, `wands` mandatory, `[[mixins]] config = "cfx-compat-wands.neoforge.mixins.json"`), entry points calling `WandsCompat.logStatus("Fabric"/"NeoForge")`.
-- [ ] **Step 4: Write build scripts** `tools/build-fabric.sh`, `tools/build-neoforge.sh` (build + deploy to `$MC_1_21_1_FABRIC_PATH` / `$MC_1_21_1_NEOFORGE_PATH`, `--release`, `--clean`).
-- [ ] **Step 5: Verify compile** — run `./gradlew :fabric:compileJava :neoforge:compileJava`; expected `BUILD SUCCESSFUL`.
-- [ ] **Step 6: Commit** — `feat: scaffold 1.21.1 Fabric and NeoForge bridge`.
+- [x] **Step 1: Write Gradle root files** — copy the 1.21.1 layout from `cfx-compat-spookydoors` (`settings.gradle` with Loom 1.7-SNAPSHOT / moddev 2.0.141 / foojay 0.8.0, `include 'fabric', 'neoforge'`, `rootProject.name = 'cfx-compat-wands'`); `gradle.properties` with the Global Constraints values and `target_mod_id=wands`, `target_mod_version_range=>=3.3.4`, `target_mod_version_range_neoforge=[3.3.4,)`, `controlflex_version_range=>=0.9.1`, `controlflex_version_range_neoforge=[0.9.1,)`.
+- [x] **Step 2: Write loader build scripts** — `fabric/build.gradle` and `neoforge/build.gradle` sharing `common/` sources; no fabric-api, no ControlFlex API dependency; Loom `defaultRefmapName = 'cfx_compat_wands.refmap.json'`; JUnit 5 on both.
+- [x] **Step 3: Write loader metadata and entry points** — `fabric.mod.json` (`environment: client`, depends `controlflex`, `wands`), `neoforge.mods.toml` (deps `controlflex`, `wands` mandatory, `[[mixins]] config = "cfx-compat-wands.neoforge.mixins.json"`), entry points calling `WandsCompat.logStatus("Fabric"/"NeoForge")`.
+- [x] **Step 4: Write build scripts** `tools/build-fabric.sh`, `tools/build-neoforge.sh` (build + deploy to `$MC_1_21_1_FABRIC_PATH` / `$MC_1_21_1_NEOFORGE_PATH`, `--release`, `--clean`).
+- [x] **Step 5: Verify compile** — run `./gradlew :fabric:compileJava :neoforge:compileJava`; expected `BUILD SUCCESSFUL`.
+- [x] **Step 6: Commit** — `feat: scaffold 1.21.1 Fabric and NeoForge bridge`.
 
 ### Task 2: Wand key mapping predicate (TDD)
 
@@ -58,11 +58,11 @@
 **Interfaces:**
 - Produces: `public static boolean WandsKeyBridge.isWandKeyMapping(String name, String category)` — true when `name` starts with `"key.wands."` or `category` equals `"key.categories.wands"`; null-safe.
 
-- [ ] **Step 1: Write failing tests** — cases: `("key.wands.wand_menu", "key.categories.wands")` true; `("key.wands.handbook", "key.categories.misc")` true; `("key.jump", "key.categories.wands")` true; `("key.jump", "key.categories.movement")` false; `("my.key.wands.x", "key.categories.movement")` false; `("", "")` false; `(null, null)` false.
-- [ ] **Step 2: Run tests, watch RED** — `./gradlew :neoforge:test --tests '*WandsKeyBridgeTest*'`; expected compile failure: `WandsKeyBridge` / `isWandKeyMapping` missing.
-- [ ] **Step 3: Implement** `WandsKeyBridge` with constants `WAND_KEY_PREFIX`, `WAND_KEY_CATEGORY` and `isWandKeyMapping`.
-- [ ] **Step 4: Run tests, watch GREEN** — same command; expected PASS. Run `./gradlew :fabric:test`; expected PASS.
-- [ ] **Step 5: Commit** — `feat: match Building Wands key mappings by name or category`.
+- [x] **Step 1: Write failing tests** — cases: `("key.wands.wand_menu", "key.categories.wands")` true; `("key.wands.handbook", "key.categories.misc")` true; `("key.jump", "key.categories.wands")` true; `("key.jump", "key.categories.movement")` false; `("my.key.wands.x", "key.categories.movement")` false; `("", "")` false; `(null, null)` false.
+- [x] **Step 2: Run tests, watch RED** — `./gradlew :neoforge:test --tests '*WandsKeyBridgeTest*'`; expected compile failure: `WandsKeyBridge` / `isWandKeyMapping` missing.
+- [x] **Step 3: Implement** `WandsKeyBridge` with constants `WAND_KEY_PREFIX`, `WAND_KEY_CATEGORY` and `isWandKeyMapping`.
+- [x] **Step 4: Run tests, watch GREEN** — same command; expected PASS. Run `./gradlew :fabric:test`; expected PASS.
+- [x] **Step 5: Commit** — `feat: match Building Wands key mappings by name or category`.
 
 ### Task 3: Key poll bridge + mixin (TDD)
 
@@ -82,19 +82,20 @@
 - Produces: `WandsKeyBridge.reportFirstDelivery(int key)` logs once per session.
 - Produces: `WandsKeyPollMixin` injects `Compat#isKeyDown(JI)Z` at RETURN (cancellable, require = 0, remap = false), calls `isControllerKeyDown` only when the original value is false, logs delivery, `cir.setReturnValue(true)`.
 
-- [ ] **Step 1: Write failing structural test** — read the two sources; assert mixin mentions target `net.nicguzzo.wands.compat.Compat`, `isKeyDown`, `@Pseudo`, `require = 0`, `setReturnValue(true)`; bridge uses `InputConstants.isKeyDown`, `isDown()`, `matches(key, -1)`, `isWandKeyMapping`, and guards `key <= 0`; neither file contains `setDown(`, `setPressed(`, `GLFW.glfwGetKey`.
-- [ ] **Step 2: Run test, watch RED** — expected fail (mixin file missing).
-- [ ] **Step 3: Implement bridge + mixin + mixin configs.**
-- [ ] **Step 4: Run tests, watch GREEN** — `./gradlew :neoforge:test :fabric:test`; expected PASS.
-- [ ] **Step 5: Build both loaders** — `./gradlew :fabric:build :neoforge:build`; inspect jars: entry classes, both mixin configs in NeoForge jar / Fabric jar has `cfx-compat-wands.mixins.json`, mixin class present, `fabric.mod.json`/`neoforge.mods.toml` expanded.
-- [ ] **Step 6: Commit** — `feat: bridge Building Wands raw GLFW key poll to ControlFlex channels`.
+- [x] **Step 1: Write failing structural test** — read the two sources; assert mixin mentions target `net.nicguzzo.wands.compat.Compat`, `isKeyDown`, `@Pseudo`, `require = 0`, `setReturnValue(true)`; bridge uses `InputConstants.isKeyDown`, `isDown()`, `matches(key, -1)`, `isWandKeyMapping`, and guards `key <= 0`; neither file contains `setDown(`, `setPressed(`, `GLFW.glfwGetKey`.
+- [x] **Step 2: Run test, watch RED** — expected fail (mixin file missing).
+- [x] **Step 3: Implement bridge + mixin + mixin configs.**
+- [x] **Step 3b: Mixin plugin startup marker** — add `WandsMixinPlugin` (`IMixinConfigPlugin`, logs `mixin plugin loaded` and `applying WandsKeyPollMixin -> net.nicguzzo.wands.compat.Compat`), registered as `"plugin"` in both mixin configs, so both loaders show a positive hook line in `latest.log` without debug logging; covered by `WandsMixinPluginTest`.
+- [x] **Step 4: Run tests, watch GREEN** — `./gradlew :neoforge:test :fabric:test`; expected PASS.
+- [x] **Step 5: Build both loaders** — `./gradlew :fabric:build :neoforge:build`; inspect jars: entry classes, both mixin configs in NeoForge jar / Fabric jar has `cfx-compat-wands.mixins.json`, mixin class present, `fabric.mod.json`/`neoforge.mods.toml` expanded.
+- [x] **Step 6: Commit** — `feat: bridge Building Wands raw GLFW key poll to ControlFlex channels`.
 
 ### Task 4: Docs + runtime verification
 
 **Files:**
 - Create: `README.md`, `README_ZH.md`
 
-- [ ] **Step 1: Write README.md / README_ZH.md** — why a bridge, how it works, usage (default binding works; GLFW Poll / Virtual KBM also work), requirements, layout, building, limitations.
-- [ ] **Step 2: Deploy and launch NeoForge** — `MC_1_21_1_NEOFORGE_PATH=/Users/ifels/.prism/instances/1.21.1-neoforge/minecraft ./tools/build-neoforge.sh`; launch instance; check `latest.log` for `[cfx_compat_wands] NeoForge entry ready`, `debug.log` for `Mixing WandsKeyPollMixin ... into net.nicguzzo.wands.compat.Compat`, no crash.
-- [ ] **Step 3: Deploy and launch Fabric** — install `BuildingWands_3.3.4_release_fabric_1.21.1.jar` + `cloth-config-15.0.166-fabric.jar` into `1.21.1-fabric` if absent; `MC_1_21_1_FABRIC_PATH=/Users/ifels/.prism/instances/1.21.1-fabric/minecraft ./tools/build-fabric.sh`; launch; check same log markers.
-- [ ] **Step 4: Commit** — `docs: describe the Building Wands bridge`.
+- [x] **Step 1: Write README.md / README_ZH.md** — why a bridge, how it works, usage (default binding works; GLFW Poll / Virtual KBM also work), requirements, layout, building, limitations.
+- [x] **Step 2: Deploy and launch NeoForge** — `MC_1_21_1_NEOFORGE_PATH=/Users/ifels/.prism/instances/1.21.1-neoforge/minecraft ./tools/build-neoforge.sh`; launch instance; check `latest.log` for `[cfx_compat_wands] NeoForge entry ready`, `debug.log` for `Mixing WandsKeyPollMixin ... into net.nicguzzo.wands.compat.Compat`, no crash.
+- [x] **Step 3: Deploy and launch Fabric** — install `BuildingWands_3.3.4_release_fabric_1.21.1.jar` + `cloth-config-15.0.166-fabric.jar` into `1.21.1-fabric` if absent; `MC_1_21_1_FABRIC_PATH=/Users/ifels/.prism/instances/1.21.1-fabric/minecraft ./tools/build-fabric.sh`; launch; check same log markers.
+- [x] **Step 4: Commit** — `docs: describe the Building Wands bridge`.
