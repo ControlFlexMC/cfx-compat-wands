@@ -1,0 +1,99 @@
+plugins {
+    id 'net.neoforged.moddev'
+}
+
+base {
+    archivesName = 'cfx-compat-wands'
+}
+
+version = "${mod_version}-mc${minecraft_version}-neoforge"
+group = maven_group
+
+java {
+    toolchain.languageVersion = JavaLanguageVersion.of(java_version as int)
+}
+
+neoForge {
+    version = neoforge_version
+
+    runs {
+        client {
+            client()
+        }
+    }
+
+    mods {
+        "${mod_id}" {
+            sourceSet sourceSets.main
+        }
+    }
+}
+
+// The bridge lives in common/ and is loader-agnostic: the mixin, the key predicate and the
+// bridge logic are identical on both loaders. Only this subproject's entry point,
+// neoforge.mods.toml, pack.mcmeta and NeoForge-only mixin config are NeoForge-specific.
+sourceSets {
+    main {
+        java.srcDir(rootProject.file('common/src/main/java'))
+        resources.srcDir(rootProject.file('common/src/main/resources'))
+    }
+    test {
+        java.srcDir(rootProject.file('common/src/test/java'))
+        compileClasspath += sourceSets.main.output
+        runtimeClasspath += sourceSets.main.output
+    }
+}
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    testImplementation 'org.junit.jupiter:junit-jupiter:5.10.2'
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}
+
+tasks.named('compileTestJava', JavaCompile).configure {
+    classpath += sourceSets.main.compileClasspath
+}
+
+tasks.named('test', Test).configure {
+    useJUnitPlatform()
+    classpath += sourceSets.main.compileClasspath
+}
+
+processResources {
+    // Only this loader's own metadata is expanded; common/ resources are copied verbatim so
+    // both jars carry byte-identical common files and service-free mixin configs.
+    def expandProps = [
+        'mod_id'                  : mod_id,
+        'mod_name'                : mod_name,
+        'mod_version'             : mod_version,
+        'mod_authors'             : mod_authors,
+        'mod_license'             : mod_license,
+        'mod_description'         : mod_description,
+        'minecraft_version'       : minecraft_version,
+        'minecraft_version_range' : minecraft_version_range,
+        'neoforge_version'        : neoforge_version,
+        'neoforge_version_range'  : neoforge_version_range,
+        'neoforge_loader_range'   : neoforge_loader_range,
+        'java_version'            : java_version,
+        'controlflex_mod_id'      : controlflex_mod_id,
+        'target_mod_id'           : target_mod_id,
+        'controlflex_version_range_neoforge': controlflex_version_range_neoforge,
+        'target_mod_version_range_neoforge' : target_mod_version_range_neoforge,
+    ]
+
+    filesMatching(['pack.mcmeta', 'META-INF/neoforge.mods.toml']) {
+        expand expandProps
+    }
+
+    inputs.properties(expandProps)
+}
+
+jar {
+    from(rootProject.file('LICENSE')) { rename { "${it}_${mod_id}" } }
+}
