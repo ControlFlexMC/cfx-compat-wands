@@ -8,9 +8,9 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
- * Building Wands' raw key read point on MC 1.21.11 (Fabric and NeoForge, Building Wands 3.3.4).
+ * Building Wands' raw key read point on MC 26.2 (Fabric and NeoForge, Building Wands 3.3.4).
  *
- * <p>The read point itself is unchanged from 1.21.1: Building Wands 3.3.4 on 1.21.11 still calls
+ * <p>The read point itself is unchanged from 1.21.1: Building Wands 3.3.4 on 26.2 still calls
  * {@code Compat.isKeyDown(long, int)} -> {@code GLFW.glfwGetKey(window, key) == GLFW_PRESS}.
  *
  * <p>{@code WandsModClient.client_tick} polls every wand key with

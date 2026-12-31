@@ -7,7 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * Building Wands registers its key mappings under the {@code key.wands.} translation-key
- * namespace and, on 1.21.11, the {@code wands:wands} {@code KeyMapping.Category} identifier.
+ * namespace and, on 26.2, the {@code wands:wands} {@code KeyMapping.Category} identifier.
  * The bridge must only consult those mappings when it translates the raw key code Building
  * Wands polls back into a KeyMapping state, otherwise an unrelated mod's binding on the same
  * key could press a wand key.

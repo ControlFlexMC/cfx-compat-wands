@@ -9,7 +9,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * Read-only bridge from ControlFlex's input state to Building Wands' raw key poll on MC 1.21.11.
+ * Read-only bridge from ControlFlex's input state to Building Wands' raw key poll on MC 26.2.
  *
  * <p>Building Wands 3.3.4 reads its wand keys by polling {@code GLFW.glfwGetKey} directly
  * ({@code net.nicguzzo.wands.compat.Compat#isKeyDown(long, int)}), so ControlFlex's Java-layer
@@ -23,7 +23,7 @@ public final class WandsKeyBridge {
     public static final String WAND_KEY_PREFIX = "key.wands.";
 
     /**
-     * Identifier Building Wands registers its {@code KeyMapping.Category} under on 1.21.11
+     * Identifier Building Wands registers its {@code KeyMapping.Category} under on 26.2
      * ({@code KeyMapping.Category.register(Identifier.fromNamespaceAndPath("wands", "wands"))}).
      * Since 1.21.11 a key-mapping category is an identifier rather than the old
      * {@code key.categories.wands} translation-key string.
@@ -77,13 +77,13 @@ public final class WandsKeyBridge {
         }
         // glfwPoll + virtualKbm: ControlFlex's InputConstantsMixin makes InputConstants.isKeyDown
         // report its synthetic state on the MC window (and leaves the physical state alone).
-        // 1.21.11 takes the Window object here instead of the raw GLFW handle.
+        // 1.21.11+ takes the Window object here instead of the raw GLFW handle.
         if (InputConstants.isKeyDown(mcWindow, key)) {
             return true;
         }
         // keyMapping channel: ControlFlex sets isDown on the bound Building Wands KeyMapping.
         // Building Wands polls a bare key code, so match it against its own mappings only.
-        // 1.21.11 matches bindings through a KeyEvent (KeyMapping#matches(int, int) is gone).
+        // 1.21.11+ matches bindings through a KeyEvent (KeyMapping#matches(int, int) is gone).
         if (mc.options == null) {
             return false;
         }
@@ -98,7 +98,7 @@ public final class WandsKeyBridge {
         return false;
     }
 
-    /** Identifier string ({@code namespace:path}) of a 1.21.11 mapping category, null-safe. */
+    /** Identifier string ({@code namespace:path}) of a {@code KeyMapping.Category}, null-safe. */
     private static String categoryId(KeyMapping.Category category) {
         if (category == null || category.id() == null) {
             return null;
