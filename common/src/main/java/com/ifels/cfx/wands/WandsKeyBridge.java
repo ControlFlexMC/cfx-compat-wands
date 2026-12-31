@@ -1,18 +1,20 @@
 package com.ifels.cfx.wands;
 
 import com.mojang.blaze3d.platform.InputConstants;
+import com.mojang.blaze3d.platform.Window;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.input.KeyEvent;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * Read-only bridge from ControlFlex's input state to Building Wands' raw key poll.
+ * Read-only bridge from ControlFlex's input state to Building Wands' raw key poll on MC 1.21.11.
  *
  * <p>Building Wands 3.3.4 reads its wand keys by polling {@code GLFW.glfwGetKey} directly
- * ({@code net.nicguzzo.wands.compat.Compat#isKeyDown}), so ControlFlex's Java-layer channels
- * cannot reach it. The bridge answers at that read point instead: a key that ControlFlex is
- * driving counts as down, while a physical press still returns through the untouched original
+ * ({@code net.nicguzzo.wands.compat.Compat#isKeyDown(long, int)}), so ControlFlex's Java-layer
+ * channels cannot reach it. The bridge answers at that read point instead: a key that ControlFlex
+ * is driving counts as down, while a physical press still returns through the untouched original
  * path.</p>
  */
 public final class WandsKeyBridge {
@@ -20,8 +22,13 @@ public final class WandsKeyBridge {
     /** Translation-key prefix of Building Wands' own {@code KeyMapping}s. */
     public static final String WAND_KEY_PREFIX = "key.wands.";
 
-    /** Category shared by Building Wands' own {@code KeyMapping}s. */
-    public static final String WAND_KEY_CATEGORY = "key.categories.wands";
+    /**
+     * Identifier Building Wands registers its {@code KeyMapping.Category} under on 1.21.11
+     * ({@code KeyMapping.Category.register(Identifier.fromNamespaceAndPath("wands", "wands"))}).
+     * Since 1.21.11 a key-mapping category is an identifier rather than the old
+     * {@code key.categories.wands} translation-key string.
+     */
+    public static final String WAND_CATEGORY_ID = "wands:wands";
 
     private static final Logger LOGGER = LoggerFactory.getLogger(WandsCompat.MOD_ID);
 
@@ -34,10 +41,14 @@ public final class WandsKeyBridge {
      * Whether a {@code KeyMapping} belongs to Building Wands. The bridge only consults these
      * mappings when translating a polled key code back into a binding state — an unrelated mod's
      * mapping on the same key must not press a wand key.
+     *
+     * @param name       the mapping's translation key ({@link KeyMapping#getName()})
+     * @param categoryId the mapping category's identifier string, {@code namespace:path}
+     *                   ({@link KeyMapping.Category#id()}), or {@code null}
      */
-    public static boolean isWandKeyMapping(String name, String category) {
+    public static boolean isWandKeyMapping(String name, String categoryId) {
         return (name != null && name.startsWith(WAND_KEY_PREFIX))
-                || WAND_KEY_CATEGORY.equals(category);
+                || WAND_CATEGORY_ID.equals(categoryId);
     }
 
     /**
@@ -54,28 +65,45 @@ public final class WandsKeyBridge {
         if (key <= 0) {
             return false;
         }
+        Minecraft mc = Minecraft.getInstance();
+        if (mc == null || mc.getWindow() == null) {
+            return false;
+        }
+        // Only the MC main window carries ControlFlex's synthetic state (its InputConstantsMixin
+        // checks the same Window object), and key mappings belong to that window alone.
+        Window mcWindow = mc.getWindow();
+        if (mcWindow.handle() != window) {
+            return false;
+        }
         // glfwPoll + virtualKbm: ControlFlex's InputConstantsMixin makes InputConstants.isKeyDown
         // report its synthetic state on the MC window (and leaves the physical state alone).
-        if (InputConstants.isKeyDown(window, key)) {
+        // 1.21.11 takes the Window object here instead of the raw GLFW handle.
+        if (InputConstants.isKeyDown(mcWindow, key)) {
             return true;
         }
         // keyMapping channel: ControlFlex sets isDown on the bound Building Wands KeyMapping.
         // Building Wands polls a bare key code, so match it against its own mappings only.
-        Minecraft mc = Minecraft.getInstance();
-        if (mc == null || mc.getWindow() == null || mc.options == null) {
+        // 1.21.11 matches bindings through a KeyEvent (KeyMapping#matches(int, int) is gone).
+        if (mc.options == null) {
             return false;
         }
-        if (window != mc.getWindow().getWindow()) {
-            return false;
-        }
+        KeyEvent event = new KeyEvent(key, 0, 0);
         for (KeyMapping mapping : mc.options.keyMappings) {
             if (mapping.isDown()
-                    && mapping.matches(key, -1)
-                    && isWandKeyMapping(mapping.getName(), mapping.getCategory())) {
+                    && mapping.matches(event)
+                    && isWandKeyMapping(mapping.getName(), categoryId(mapping.getCategory()))) {
                 return true;
             }
         }
         return false;
+    }
+
+    /** Identifier string ({@code namespace:path}) of a 1.21.11 mapping category, null-safe. */
+    private static String categoryId(KeyMapping.Category category) {
+        if (category == null || category.id() == null) {
+            return null;
+        }
+        return category.id().toString();
     }
 
     /**

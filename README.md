@@ -5,7 +5,7 @@ makes Building Wands' wand keybinds (including the Wand Menu) respond to control
 
 [中文文档](README_ZH.md)
 
-Supports **NeoForge** and **Fabric** on Minecraft **1.21.1**.
+Supports **NeoForge** and **Fabric** on Minecraft **1.21.11**.
 
 ## Why a separate mod
 
@@ -24,10 +24,11 @@ third-party dependencies, and a failure here is contained to this mod.
 * `WandsKeyPollMixin` injects at the return of `net.nicguzzo.wands.compat.Compat#isKeyDown(long, int)`.
   If the raw GLFW read already says pressed, it returns untouched — a physical key always wins.
 * Otherwise `WandsKeyBridge.isControllerKeyDown` answers true when either:
-  * `InputConstants.isKeyDown(window, key)` is true — ControlFlex's `InputConstantsMixin` merges the
+  * `InputConstants.isKeyDown(Window, key)` is true — ControlFlex's `InputConstantsMixin` merges the
     synthetic state of the **GLFW Poll** channel and **Virtual KBM** there; or
-  * a Building Wands `KeyMapping` (`key.wands.*` / `key.categories.wands`) bound to that key is
-    down — that is the default **Key Mapping** channel.
+  * a Building Wands `KeyMapping` (`key.wands.*` / category `wands:wands`) bound to that key is
+    down (`KeyMapping.matches(new KeyEvent(key, 0, 0))` on 1.21.11) — that is the default
+    **Key Mapping** channel.
 * The bridge is read-only: it never calls `setDown` / `setPressed` and never touches GLFW state.
 * `@Pseudo` + `require = 0` keep the patch fail-soft: if a future Building Wands changes the method,
   the mod loads and does nothing instead of crashing.
@@ -62,8 +63,8 @@ and one when it first delivers a key to Building Wands:
 
 | | |
 |---|---|
-| Minecraft | 1.21.1 |
-| Loader | NeoForge 21.1+ / Fabric Loader 0.19.5+ |
+| Minecraft | 1.21.11 |
+| Loader | NeoForge 21.11+ / Fabric Loader 0.19.5+ |
 | ControlFlex | 0.9.1+ — **required** |
 | Building Wands | 3.3.4+ — **required** |
 
@@ -86,8 +87,8 @@ both jars.
 ./gradlew :fabric:build    # jar in fabric/build/libs/
 ./gradlew test             # shared tests, run on both loaders
 
-tools/build-neoforge.sh    # build + deploy NeoForge jar to $MC_1_21_1_NEOFORGE_PATH
-tools/build-fabric.sh      # build + deploy Fabric jar to $MC_1_21_1_FABRIC_PATH
+tools/build-neoforge.sh    # build + deploy NeoForge jar to $MC_1_21_11_NEOFORGE_PATH
+tools/build-fabric.sh      # build + deploy Fabric jar to $MC_1_21_11_FABRIC_PATH
 ```
 
 `--release` adds a copy to `$RELEASE_DEPLOY_PATH`; `--clean` runs `clean` first.
@@ -100,4 +101,4 @@ tools/build-fabric.sh      # build + deploy Fabric jar to $MC_1_21_1_FABRIC_PATH
 * Only keys Building Wands polls through `Compat.isKeyDown` are bridged — that is every wand key on
   the in-game path. With a screen open Building Wands uses `KeyMapping.consumeClick()` instead,
   which ControlFlex's existing channels already drive.
-* 1.21.1 only on this branch.
+* 1.21.11 only on this branch.

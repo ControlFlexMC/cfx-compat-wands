@@ -48,10 +48,11 @@ class WandsKeyPollMixinTest {
         String bridge = read("common/src/main/java/com/ifels/cfx/wands/WandsKeyBridge.java");
         assertTrue(bridge.contains("InputConstants.isKeyDown"));
         assertTrue(bridge.contains("isDown()"));
-        assertTrue(bridge.contains("matches(key, -1)"));
+        assertTrue(bridge.contains("matches(event)"));
         assertTrue(bridge.contains("isWandKeyMapping"));
         assertTrue(bridge.contains("key <= 0"));
-        assertTrue(bridge.contains("mc.getWindow().getWindow()"));
+        assertTrue(bridge.contains("mcWindow.handle() != window"));
+        assertTrue(bridge.contains("categoryId(mapping.getCategory())"));
     }
 
     /** Comments explain why raw GLFW / setDown are avoided; only executable code is checked. */

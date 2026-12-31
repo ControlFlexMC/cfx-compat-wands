@@ -5,7 +5,7 @@
 
 [English](README.md)
 
-Minecraft **1.21.1**，同时支持 **NeoForge** 与 **Fabric**。
+Minecraft **1.21.11**，同时支持 **NeoForge** 与 **Fabric**。
 
 ## 为什么要单独做一个桥
 
@@ -24,10 +24,10 @@ Virtual KBM）写入的都是 Java 层状态，都到不了原始 GLFW 读取。
 * `WandsKeyPollMixin` 注入 `net.nicguzzo.wands.compat.Compat#isKeyDown(long, int)` 的返回点。
   原始 GLFW 读取已经是按下时原样返回——物理键始终优先。
 * 否则由 `WandsKeyBridge.isControllerKeyDown` 判断，满足任一条件即返回 true：
-  * `InputConstants.isKeyDown(window, key)` 为 true——ControlFlex 的 `InputConstantsMixin` 在这里
+  * `InputConstants.isKeyDown(Window, key)` 为 true——ControlFlex 的 `InputConstantsMixin` 在这里
     合并了 **GLFW Poll** 通道与 **Virtual KBM** 的合成状态；
-  * 某个绑定到该键码的 Building Wands `KeyMapping`（`key.wands.*` / `key.categories.wands`）
-    处于按下状态——对应默认的 **Key Mapping** 通道。
+  * 某个绑定到该键码的 Building Wands `KeyMapping`（`key.wands.*` / 分类标识 `wands:wands`）
+    处于按下状态（1.21.11 用 `KeyMapping.matches(KeyEvent)` 匹配）——对应默认的 **Key Mapping** 通道。
 * 桥是只读的：从不调用 `setDown` / `setPressed`，也不写 GLFW 状态。
 * `@Pseudo` + `require = 0` 让补丁软失败：将来 Building Wands 若改了方法，模组照常加载、什么都不做，
   而不是崩溃。
@@ -61,8 +61,8 @@ Mixin 接受钩子时：
 
 | | |
 |---|---|
-| Minecraft | 1.21.1 |
-| 加载器 | NeoForge 21.1+ / Fabric Loader 0.19.5+ |
+| Minecraft | 1.21.11 |
+| 加载器 | NeoForge 21.11+ / Fabric Loader 0.19.5+ |
 | ControlFlex | 0.9.1+ —— **必需** |
 | Building Wands | 3.3.4+ —— **必需** |
 
@@ -84,8 +84,8 @@ tools/      各加载器的构建 + 部署脚本
 ./gradlew :fabric:build    # jar 在 fabric/build/libs/
 ./gradlew test             # 共享测试，两个加载器都跑
 
-tools/build-neoforge.sh    # 构建并部署 NeoForge jar 到 $MC_1_21_1_NEOFORGE_PATH
-tools/build-fabric.sh      # 构建并部署 Fabric jar 到 $MC_1_21_1_FABRIC_PATH
+tools/build-neoforge.sh    # 构建并部署 NeoForge jar 到 $MC_1_21_11_NEOFORGE_PATH
+tools/build-fabric.sh      # 构建并部署 Fabric jar 到 $MC_1_21_11_FABRIC_PATH
 ```
 
 `--release` 额外拷贝到 `$RELEASE_DEPLOY_PATH`；`--clean` 先执行 `clean`。
@@ -96,4 +96,4 @@ tools/build-fabric.sh      # 构建并部署 Fabric jar 到 $MC_1_21_1_FABRIC_PA
   桥失效；可看日志里有没有 "delivering controller key" 这行确认。
 * 只桥接 Building Wands 通过 `Compat.isKeyDown` 轮询的按键——即游戏内路径上的全部法杖键位。
   打开界面时它改走 `KeyMapping.consumeClick()`，那条路径 ControlFlex 现有通道本来就能驱动。
-* 本分支仅支持 1.21.1。
+* 本分支仅支持 1.21.11。
