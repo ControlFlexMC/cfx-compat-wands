@@ -16,9 +16,9 @@ pluginManagement {
     }
 
     plugins {
-        id 'net.neoforged.moddev' version '2.0.141'
-        // 1.21.11 is still obfuscated: Fabric artifacts go through Loom + intermediary.
-        id 'fabric-loom' version '1.14-SNAPSHOT'
+        // 2.0.147 is the first moddev that patches HolderSet$1 for 26.3; without it the
+        // recompiled vanilla sources do not compile (neoforged/NeoForge#3490).
+        id 'net.neoforged.moddev' version '2.0.147'
     }
 }
 
@@ -26,7 +26,8 @@ plugins {
     id 'org.gradle.toolchains.foojay-resolver-convention' version '0.8.0'
 }
 
-// 1.21.11: Fabric and NeoForge are the two loaders on this branch.
+// 26.3: Fabric and NeoForge are the two loaders on this branch. The Fabric side does not use
+// Loom — see fabric/build.gradle for why.
 include 'fabric', 'neoforge'
 
 rootProject.name = 'cfx-compat-wands'

@@ -33,7 +33,7 @@ public final class WandsMixinPlugin implements IMixinConfigPlugin {
     @Override
     public boolean shouldApplyMixin(String targetClassName, String mixinClassName) {
         if (mixinClassName.endsWith("." + HOOK)) {
-            LOGGER.info("[{}] applying {} -> {} (Building Wands raw GLFW key poll)",
+            LOGGER.info("[{}] applying {} -> {} (Building Wands raw key poll)",
                     WandsCompat.MOD_ID, HOOK, targetClassName);
         }
         return true;

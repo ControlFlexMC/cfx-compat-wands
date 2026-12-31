@@ -5,16 +5,16 @@
 
 [English](README.md)
 
-Minecraft **1.21.11**，同时支持 **NeoForge** 与 **Fabric**。
+Minecraft **26.3**，同时支持 **NeoForge** 与 **Fabric**。
 
 ## 为什么要单独做一个桥
 
 Building Wands 3.3.4 在游戏内（手持法杖或调色板、且没有打开任何界面时）通过
-`net.nicguzzo.wands.compat.Compat#isKeyDown(long, int)` 直接轮询 `GLFW.glfwGetKey` 读取法杖按键；
-这条路径既不读 `KeyMapping.isDown()`，也不读 `InputConstants.isKeyDown()`。GLFW 本身又无法
-Mixin（LWJGL 由系统类加载器加载）。ControlFlex 现有通道（Key Mapping、Event Bus、GLFW Poll、
-Virtual KBM）写入的都是 Java 层状态，都到不了原始 GLFW 读取。所以桥只能坐在 Building Wands
-自己的读取点上。
+`net.nicguzzo.wands.compat.Compat#isKeyDown(long, int)` 直接轮询原生键盘状态——MC 26.3 起是
+`SDL_GetKeyboardState()`（MC 把输入从 GLFW 换成了 SDL），26.1.2/26.2 上是 `GLFW.glfwGetKey`；
+这条路径既不读 `KeyMapping.isDown()`，也不读 `InputConstants.isKeyDown()`，原生层同样无法 Mixin。
+ControlFlex 现有通道（Key Mapping、Event Bus、GLFW Poll、Virtual KBM）写入的都是 Java 层状态，
+都到不了原始读取。所以桥只能坐在 Building Wands 自己的读取点上。
 
 把这段 mixin 留在兼容模组而不是塞进 ControlFlex 核心，核心才能不依赖任何第三方模组；这里出问题
 也只影响本模组，不会波及所有玩家。
@@ -24,10 +24,10 @@ Virtual KBM）写入的都是 Java 层状态，都到不了原始 GLFW 读取。
 * `WandsKeyPollMixin` 注入 `net.nicguzzo.wands.compat.Compat#isKeyDown(long, int)` 的返回点。
   原始 GLFW 读取已经是按下时原样返回——物理键始终优先。
 * 否则由 `WandsKeyBridge.isControllerKeyDown` 判断，满足任一条件即返回 true：
-  * `InputConstants.isKeyDown(Window, key)` 为 true——ControlFlex 的 `InputConstantsMixin` 在这里
-    合并了 **GLFW Poll** 通道与 **Virtual KBM** 的合成状态；
+  * `InputConstants.isKeyDown(key)` 为 true——ControlFlex 的 `InputConstantsMixin` 在这里合并了
+    **GLFW Poll** 通道与 **Virtual KBM** 的合成状态（26.3 该查询只收 SDL scancode，没有 Window 参数）；
   * 某个绑定到该键码的 Building Wands `KeyMapping`（`key.wands.*` / 分类标识 `wands:wands`）
-    处于按下状态（1.21.11 用 `KeyMapping.matches(KeyEvent)` 匹配）——对应默认的 **Key Mapping** 通道。
+    处于按下状态（用 `KeyMapping.matches(KeyEvent)` 匹配）——对应默认的 **Key Mapping** 通道。
 * 桥是只读的：从不调用 `setDown` / `setPressed`，也不写 GLFW 状态。
 * `@Pseudo` + `require = 0` 让补丁软失败：将来 Building Wands 若改了方法，模组照常加载、什么都不做，
   而不是崩溃。
@@ -61,8 +61,8 @@ Mixin 接受钩子时：
 
 | | |
 |---|---|
-| Minecraft | 1.21.11 |
-| 加载器 | NeoForge 21.11+ / Fabric Loader 0.19.5+ |
+| Minecraft | 26.3 |
+| 加载器 | NeoForge 26.3+ / Fabric Loader 0.20.1+ |
 | ControlFlex | 0.9.1+ —— **必需** |
 | Building Wands | 3.3.4+ —— **必需** |
 
@@ -84,8 +84,8 @@ tools/      各加载器的构建 + 部署脚本
 ./gradlew :fabric:build    # jar 在 fabric/build/libs/
 ./gradlew test             # 共享测试，两个加载器都跑
 
-tools/build-neoforge.sh    # 构建并部署 NeoForge jar 到 $MC_1_21_11_NEOFORGE_PATH
-tools/build-fabric.sh      # 构建并部署 Fabric jar 到 $MC_1_21_11_FABRIC_PATH
+tools/build-neoforge.sh    # 构建并部署 NeoForge jar 到 $MC_26_3_NEOFORGE_PATH
+tools/build-fabric.sh      # 构建并部署 Fabric jar 到 $MC_26_3_FABRIC_PATH
 ```
 
 `--release` 额外拷贝到 `$RELEASE_DEPLOY_PATH`；`--clean` 先执行 `clean`。
@@ -96,4 +96,4 @@ tools/build-fabric.sh      # 构建并部署 Fabric jar 到 $MC_1_21_11_FABRIC_P
   桥失效；可看日志里有没有 "delivering controller key" 这行确认。
 * 只桥接 Building Wands 通过 `Compat.isKeyDown` 轮询的按键——即游戏内路径上的全部法杖键位。
   打开界面时它改走 `KeyMapping.consumeClick()`，那条路径 ControlFlex 现有通道本来就能驱动。
-* 本分支仅支持 1.21.11。
+* 本分支仅支持 26.3。
