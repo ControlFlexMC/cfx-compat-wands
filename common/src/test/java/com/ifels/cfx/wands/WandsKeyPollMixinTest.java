@@ -49,8 +49,11 @@ class WandsKeyPollMixinTest {
         assertTrue(bridge.contains("InputConstants.isKeyDown"));
         assertTrue(bridge.contains("isDown()"));
         assertTrue(bridge.contains("matches(event)"));
+        assertTrue(bridge.contains("new KeyEvent(key, 0, 0, false)"));
+        assertTrue(bridge.contains("InputConstants.isKeyDown(key)"));
         assertTrue(bridge.contains("isWandKeyMapping"));
-        assertTrue(bridge.contains("key <= 0"));
+        assertTrue(bridge.contains("key <= 0 || key >= SDL_SCANCODE_COUNT"));
+        assertTrue(bridge.contains("InputConstants.isKeyDown(key)"));
         assertTrue(bridge.contains("mcWindow.handle() != window"));
         assertTrue(bridge.contains("categoryId(mapping.getCategory())"));
     }

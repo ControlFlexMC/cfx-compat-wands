@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Build the Fabric (MC 1.21.11) artifact for cfx-compat-wands.
+# Build the Fabric (MC 26.4) artifact for cfx-compat-wands.
 # Mirrors cfx-compat-spookydoors/tools/build-fabric.sh, adjusted for this repository's
 # :fabric: subproject and its own jar name.
 #
@@ -9,7 +9,7 @@
 #   ./tools/build-fabric.sh --clean
 #
 # Environment:
-#   MC_1_21_11_FABRIC_PATH  game dir (instance/minecraft); unset -> skip instance deploy (WARNING)
+#   MC_26_4_FABRIC_PATH  game dir (instance/minecraft); unset -> skip instance deploy (WARNING)
 #   RELEASE_DEPLOY_PATH    extra copy dest on --release; unset -> WARNING
 #
 # This branch's Gradle build has no release switch, so debug and release builds share
@@ -35,7 +35,7 @@ done
 
 mod_version=$(grep -E '^mod_version=' gradle.properties | cut -d= -f2)
 mc_ver=$(grep -E '^minecraft_version=' gradle.properties | cut -d= -f2)
-# Instance env var follows the MC version: 1.21.11 -> MC_1_21_11_<LOADER>_PATH
+# Instance env var follows the MC version: 26.4 -> MC_26_4_<LOADER>_PATH
 mc_env="${mc_ver//./_}"
 label="${mod_version}"
 

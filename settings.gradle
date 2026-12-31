@@ -16,9 +16,9 @@ pluginManagement {
     }
 
     plugins {
-        id 'net.neoforged.moddev' version '2.0.141'
-        // 1.21.11 is still obfuscated: Fabric artifacts go through Loom + intermediary.
-        id 'fabric-loom' version '1.14-SNAPSHOT'
+        // 2.0.150 is what ControlFlex 26.4 builds against, so the 26.4 moddev artifacts are
+        // already known to work on this machine. 2.0.147 was the 26.3 floor.
+        id 'net.neoforged.moddev' version '2.0.150'
     }
 }
 
@@ -26,7 +26,8 @@ plugins {
     id 'org.gradle.toolchains.foojay-resolver-convention' version '0.8.0'
 }
 
-// 1.21.11: Fabric and NeoForge are the two loaders on this branch.
+// 26.4: Fabric and NeoForge are the two loaders on this branch. The Fabric side does not use
+// Loom — see fabric/build.gradle for why.
 include 'fabric', 'neoforge'
 
 rootProject.name = 'cfx-compat-wands'

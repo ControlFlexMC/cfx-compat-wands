@@ -5,7 +5,7 @@ import net.neoforged.api.distmarker.Dist;
 import net.neoforged.fml.common.Mod;
 
 /**
- * NeoForge entry point (MC 1.21.11).
+ * NeoForge entry point (MC 26.4).
  *
  * <p>All behavior lives in {@code WandsKeyPollMixin}; this entry point only writes one startup
  * log line so a support log shows the mod loaded.</p>
